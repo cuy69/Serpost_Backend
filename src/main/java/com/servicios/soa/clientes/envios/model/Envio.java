@@ -43,6 +43,16 @@ public class Envio {
     private Boolean idaVuelta;
     @Column(name = "tarifa_total", precision = 12, scale = 2)
     private BigDecimal tarifaTotal;
+    @Column(name = "tarifa_base", precision = 12, scale = 2)
+    private BigDecimal tarifaBase;
+    @Column(name = "recargos", precision = 12, scale = 2)
+    private BigDecimal recargos;
+    @Column(name = "igv", precision = 12, scale = 2)
+    private BigDecimal igv;
+    @Column(length = 3)
+    private String moneda;
+    @Column(name = "fecha_cotizacion")
+    private java.time.Instant fechaCotizacion;
     @Column(name = "simulacion_log", length = 1000)
     private String simulacionLog;
 
@@ -72,4 +82,21 @@ public class Envio {
     public String getZona() { return zona; }
     public Boolean getIdaVuelta() { return idaVuelta; }
     public BigDecimal getTarifaTotal() { return tarifaTotal; }
+    public BigDecimal getTarifaBase() { return tarifaBase; }
+    public BigDecimal getRecargos() { return recargos; }
+    public BigDecimal getIgv() { return igv; }
+    public String getMoneda() { return moneda; }
+    public java.time.Instant getFechaCotizacion() { return fechaCotizacion; }
+
+    public void aplicarTarifa(String servicio, BigDecimal tarifaBase, BigDecimal recargos,
+                              BigDecimal igv, BigDecimal tarifaTotal, String moneda,
+                              java.time.Instant fechaCotizacion) {
+        this.servicio = servicio;
+        this.tarifaBase = tarifaBase;
+        this.recargos = recargos;
+        this.igv = igv;
+        this.tarifaTotal = tarifaTotal;
+        this.moneda = moneda;
+        this.fechaCotizacion = fechaCotizacion;
+    }
 }

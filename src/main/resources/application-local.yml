@@ -1,2 +1,237 @@
 server:
   address: 0.0.0.0
+
+serpost:
+  tarifas:
+    reglas:
+      - linea-negocio: Empresarial
+        origen: Av. Bolivar L5
+        destino: Av Cacerez Mz L9
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 11.00
+        recargos: 0.00
+        recargo-por-kg: 3.85
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Empresarial
+        origen: Av. Bolivar L5
+        destino: Av Cacerez Mz L9
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 19.80
+        recargos: 0.00
+        recargo-por-kg: 6.60
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Empresarial
+        origen: Av. Bolivar L5
+        destino: Av Cacerez Mz L9
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 27.50
+        recargos: 0.00
+        recargo-por-kg: 4.95
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Luis 123
+        destino: Av Enrique 321
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Luis 123
+        destino: Av Enrique 321
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Luis 123
+        destino: Av Enrique 321
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av loren 234
+        destino: Av Mar 433
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av loren 234
+        destino: Av Mar 433
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av loren 234
+        destino: Av Mar 433
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Ricardo 123
+        destino: Av Luis 231
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Ricardo 123
+        destino: Av Luis 231
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Ricardo 123
+        destino: Av Luis 231
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av. Caceres 123
+        destino: Av. Brasil 543
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av. Caceres 123
+        destino: Av. Brasil 543
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av. Caceres 123
+        destino: Av. Brasil 543
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av. Los angeles 123
+        destino: Av. Los pinos 431
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av. Los angeles 123
+        destino: Av. Los pinos 431
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av. Los angeles 123
+        destino: Av. Los pinos 431
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Lucifeer 343
+        destino: Av San miguel
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Lucifeer 343
+        destino: Av San miguel
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        origen: Av Lucifeer 343
+        destino: Av San miguel
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN

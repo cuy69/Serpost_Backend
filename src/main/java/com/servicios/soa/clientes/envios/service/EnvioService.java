@@ -2,6 +2,7 @@ package com.servicios.soa.clientes.envios.service;
 
 import com.servicios.soa.clientes.envios.api.EnvioRequest;
 import com.servicios.soa.clientes.envios.api.EnvioResponse;
+import com.servicios.soa.clientes.envios.api.AplicarTarifaRequest;
 import com.servicios.soa.clientes.envios.model.ContenidoProhibido;
 import com.servicios.soa.clientes.envios.model.Envio;
 import com.servicios.soa.clientes.envios.repository.ContenidoProhibidoRepository;
@@ -53,6 +54,14 @@ public class EnvioService {
     public EnvioResponse consultar(UUID id) {
         return envios.findById(id).map(EnvioResponse::from)
                 .orElseThrow(() -> new EnvioServiceException(HttpStatus.NOT_FOUND, "Envío no encontrado."));
+    }
+
+    public EnvioResponse aplicarTarifa(UUID id, AplicarTarifaRequest request) {
+        Envio envio = envios.findById(id)
+                .orElseThrow(() -> new EnvioServiceException(HttpStatus.NOT_FOUND, "Envío no encontrado."));
+        envio.aplicarTarifa(request.servicio(), request.tarifaBase(), request.recargos(), request.igv(),
+                request.tarifaTotal(), request.moneda(), request.fechaCotizacion());
+        return EnvioResponse.from(envios.saveAndFlush(envio));
     }
 
     private String normalizar(String value) {

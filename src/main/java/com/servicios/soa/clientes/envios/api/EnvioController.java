@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -34,5 +35,11 @@ public class EnvioController {
     @GetMapping("/{id_envio}")
     public EnvioResponse consultar(@PathVariable("id_envio") UUID id) {
         return service.consultar(id);
+    }
+
+    @PutMapping("/{id_envio}/tarifa")
+    public EnvioResponse aplicarTarifa(@PathVariable("id_envio") UUID id,
+                                       @Valid @RequestBody AplicarTarifaRequest request) {
+        return service.aplicarTarifa(id, request);
     }
 }

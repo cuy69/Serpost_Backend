@@ -39,6 +39,70 @@ serpost:
         recargos: 2.00
         tasa-igv: 18
         moneda: PEN
+    reglas-generales:
+      - linea-negocio: Personal
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 10.00
+        recargos: 0.00
+        recargo-por-kg: 3.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 18.00
+        recargos: 0.00
+        recargo-por-kg: 6.00
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Personal
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 25.00
+        recargos: 0.00
+        recargo-por-kg: 4.50
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Empresarial
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 11.00
+        recargos: 0.00
+        recargo-por-kg: 3.85
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Empresarial
+        tipo-servicio: Exprés
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 19.80
+        recargos: 0.00
+        recargo-por-kg: 6.60
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Empresarial
+        tipo-servicio: Carga
+        peso-min-kg: 0.1
+        peso-max-kg: 30.0
+        tarifa-base: 27.50
+        recargos: 0.00
+        recargo-por-kg: 4.95
+        tasa-igv: 18
+        moneda: PEN
+      - linea-negocio: Encomienda
+        tipo-servicio: Estándar
+        peso-min-kg: 0.1
+        peso-max-kg: 5.0
+        tarifa-base: 10.00
+        recargos: 2.00
+        recargo-por-kg: 0.00
+        tasa-igv: 18
+        moneda: PEN
 services:
   guias:
     tracking-base-url: ${GUIAS_TRACKING_BASE_URL:http://localhost:8080/guias}

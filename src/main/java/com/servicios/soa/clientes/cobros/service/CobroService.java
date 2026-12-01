@@ -55,6 +55,7 @@ public class CobroService {
     }
 
     private CobroResponse response(Cobro cobro) {
-        return new CobroResponse(cobro.getIdCobro(), cobro.getEstadoPago(), cobro.getFechaHora());
+        return new CobroResponse(cobro.getIdCobro(), cobro.getIdEnvio(), cobro.getEstadoPago(),
+                cobro.getFechaHora());
     }
 }

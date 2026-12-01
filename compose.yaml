@@ -21,6 +21,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: local
+      SPRING_CONFIG_ADDITIONAL_LOCATION: file:/app/config/
       SERVER_ADDRESS: 0.0.0.0
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-serpost}
       DATABASE_USERNAME: ${POSTGRES_USER:-serpost}
@@ -36,6 +37,8 @@ services:
       GUIAS_TRACKING_BASE_URL: "${GUIAS_TRACKING_BASE_URL:-http://localhost:${BACKEND_PORT:-8081}/guias}"
     ports:
       - "${BACKEND_PORT:-8081}:8080"
+    volumes:
+      - ./src/main/resources/application-local.yml:/app/config/application-local.yml:ro
     depends_on:
       postgres:
         condition: service_healthy

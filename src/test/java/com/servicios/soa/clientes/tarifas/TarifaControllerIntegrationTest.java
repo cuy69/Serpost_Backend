@@ -62,13 +62,35 @@ class TarifaControllerIntegrationTest {
     }
 
     @Test
-    void devuelveNotFoundSiNoHayReglaAplicable() throws Exception {
+    void calculaTarifaGeneralCuandoNoExisteUnaReglaParaLaRuta() throws Exception {
         mockMvc.perform(post("/tarifas/calculos")
                         .with(requireNonNull(jwt().authorities(new SimpleGrantedAuthority("SCOPE_atencion_cliente"))))
                         .contentType(requireNonNull(APPLICATION_JSON))
                         .content("""
                                 {
                                   "linea_negocio": "Personal",
+                                  "peso_kg": 6.5,
+                                  "origen": "Av San Cristobal 542",
+                                  "destino": "Av. Carmelio 093",
+                                  "tipo_servicio": "Exprés"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tarifa_base").value(18.00))
+                .andExpect(jsonPath("$.recargos").value(39.00))
+                .andExpect(jsonPath("$.igv").value(10.26))
+                .andExpect(jsonPath("$.tarifa_total").value(67.26))
+                .andExpect(jsonPath("$.moneda").value("PEN"));
+    }
+
+    @Test
+    void devuelveNotFoundSiNoHayReglaGeneralParaElServicio() throws Exception {
+        mockMvc.perform(post("/tarifas/calculos")
+                        .with(requireNonNull(jwt().authorities(new SimpleGrantedAuthority("SCOPE_atencion_cliente"))))
+                        .contentType(requireNonNull(APPLICATION_JSON))
+                        .content("""
+                                {
+                                  "linea_negocio": "Filatelia",
                                   "peso_kg": 2.5,
                                   "origen": "Chimbote",
                                   "destino": "Lima",

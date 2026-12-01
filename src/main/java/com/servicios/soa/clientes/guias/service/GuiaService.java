@@ -39,10 +39,14 @@ public class GuiaService {
         if (!envios.existsById(request.id_envio())) {
             throw new GuiaServiceException(HttpStatus.NOT_FOUND, "No se encontró el envío indicado.");
         }
-        String estadoPago = cobros.findById(request.id_cobro())
+        var cobro = cobros.findById(request.id_cobro())
                 .orElseThrow(() -> new GuiaServiceException(HttpStatus.NOT_FOUND,
-                        "No se encontró el cobro indicado."))
-                .getEstadoPago();
+                        "No se encontró el cobro indicado."));
+        if (!request.id_envio().equals(cobro.getIdEnvio())) {
+            throw new GuiaServiceException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "El cobro indicado no corresponde al envío.");
+        }
+        String estadoPago = cobro.getEstadoPago();
         if (!"aprobado".equalsIgnoreCase(estadoPago)) {
             throw new GuiaServiceException(HttpStatus.UNPROCESSABLE_CONTENT,
                     "No se puede emitir la guía porque el pago no está aprobado.");

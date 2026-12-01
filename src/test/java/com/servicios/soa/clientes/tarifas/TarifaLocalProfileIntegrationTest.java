@@ -41,4 +41,24 @@ class TarifaLocalProfileIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tarifa_total").value(14.16));
     }
+
+    @Test
+    void calculaTarifaGeneralParaRutasNuevasSinToken() throws Exception {
+        mockMvc.perform(post("/tarifas/calculos")
+                        .contentType(requireNonNull(APPLICATION_JSON))
+                        .content("""
+                                {
+                                  "linea_negocio": "Personal",
+                                  "peso_kg": 6.5,
+                                  "origen": "Av San Cristobal 1212",
+                                  "destino": "Av. Carmelio 1212",
+                                  "tipo_servicio": "Estándar"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tarifa_base").value(10.00))
+                .andExpect(jsonPath("$.recargos").value(22.75))
+                .andExpect(jsonPath("$.igv").value(5.90))
+                .andExpect(jsonPath("$.tarifa_total").value(38.65));
+    }
 }

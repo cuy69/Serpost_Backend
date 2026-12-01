@@ -32,7 +32,7 @@ public class LocalTarifaSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/envios/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/guias").permitAll()
                         .requestMatchers(HttpMethod.GET, "/guias/**").permitAll()
-                        .anyRequest().authenticated())
+                        .anyRequest().permitAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
                 .build();
     }
