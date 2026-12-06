@@ -23,6 +23,8 @@ server:
       forwarded:
         strategy: framework
 serpost:
+  logistica:
+    intervalo-procesamiento-ms: 250
   notificaciones:
     intervalo-procesamiento-ms: 250
     reintentos:

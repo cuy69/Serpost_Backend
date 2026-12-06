@@ -21,9 +21,8 @@ public record ClienteRequest(
         @Pattern(regexp = "^(?=.*\\p{L})(?=.*(?:\\p{N}|(?iu:(?:^|\\s)(?:s/n|mz|lt)(?:\\s|$))))(?!.*(?iu:(\\p{L})\\1{6,}))(?!.*(?iu:(?<!\\p{L})(?:asdf|test|ninguna|no\\s+tiene)(?!\\p{L})))[\\p{L}\\p{M}\\p{N} #.,/°-]+$",
                 message = "debe incluir letras y números o referencias como S/N, Mz o Lt, usar signos permitidos y no contener texto de prueba")
         String direccion,
-        @Pattern(regexp = "9\\d{8}", message = "debe contener 9 dígitos y comenzar con 9")
-        String telefono,
-        @NotBlank @Email
+        @Size(max = 30) String telefono,
+        @Email
         @Pattern(regexp = "^(?!.*\\.\\.)(?!.*,)[^\\s@]{1,64}@[\\w-]+(?:\\.[\\w-]+)*\\.[A-Za-z]{2,}$",
                 message = "debe tener un formato válido, sin espacios, comas ni puntos dobles")
         @Size(max = 254, message = "no puede superar 254 caracteres") String correo,
@@ -43,6 +42,15 @@ public record ClienteRequest(
         }
         if (correo != null) {
             correo = correo.trim();
+            if (correo.isEmpty()) {
+                correo = null;
+            }
+        }
+        if (telefono != null) {
+            telefono = telefono.trim();
+            if (telefono.isEmpty()) {
+                telefono = null;
+            }
         }
         if (direccion != null) {
             direccion = direccion.trim();

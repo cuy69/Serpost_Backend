@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @RestController
@@ -28,8 +29,9 @@ public class EnvioController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EnvioResponse registrar(@Valid @RequestBody EnvioRequest request) {
-        return service.registrar(request);
+    public EnvioCreadoResponse registrar(@Valid @RequestBody EnvioRequest request) {
+        EnvioResponse registro = service.registrar(request);
+        return new EnvioCreadoResponse(registro.idEnvio(), registro.estado().toLowerCase(Locale.ROOT));
     }
 
     @GetMapping("/{id_envio}")

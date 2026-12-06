@@ -37,11 +37,11 @@ public class GuiaService {
                     "Ya existe una guía para este envío.");
         }
         if (!envios.existsById(request.id_envio())) {
-            throw new GuiaServiceException(HttpStatus.NOT_FOUND, "No se encontró el envío indicado.");
+            throw new GuiaServiceException(HttpStatus.NOT_FOUND, "Envío no encontrado.");
         }
         var cobro = cobros.findById(request.id_cobro())
                 .orElseThrow(() -> new GuiaServiceException(HttpStatus.NOT_FOUND,
-                        "No se encontró el cobro indicado."));
+                        "Cobro no encontrado."));
         if (!request.id_envio().equals(cobro.getIdEnvio())) {
             throw new GuiaServiceException(HttpStatus.UNPROCESSABLE_CONTENT,
                     "El cobro indicado no corresponde al envío.");
@@ -49,7 +49,7 @@ public class GuiaService {
         String estadoPago = cobro.getEstadoPago();
         if (!"aprobado".equalsIgnoreCase(estadoPago)) {
             throw new GuiaServiceException(HttpStatus.UNPROCESSABLE_CONTENT,
-                    "No se puede emitir la guía porque el pago no está aprobado.");
+                    "El pago no está aprobado.");
         }
 
         String codigo = "SP" + UUID.randomUUID().toString().replace("-", "")
@@ -70,7 +70,6 @@ public class GuiaService {
     public GuiaDetailsResponse consultar(String codigoGuia) {
         Guia guia = repository.findByCodigoGuia(codigoGuia)
                 .orElseThrow(GuiaNotFoundException::new);
-        return new GuiaDetailsResponse(guia.codigoGuia(), guia.idEnvio(), guia.idCobro(),
-                guia.urlSeguimiento(), guia.fechaEmision());
+        return new GuiaDetailsResponse(guia.codigoGuia(), guia.urlSeguimiento(), guia.fechaEmision());
     }
 }

@@ -97,7 +97,9 @@ class TarifaControllerIntegrationTest {
                                   "tipo_servicio": "Estándar"
                                 }
                                 """))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mensaje")
+                        .value("Sin tarifa definida para esa línea, origen y destino"));
     }
 
     @Test

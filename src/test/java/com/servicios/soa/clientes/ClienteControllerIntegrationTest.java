@@ -109,6 +109,23 @@ class ClienteControllerIntegrationTest {
     }
 
     @Test
+    void permitePasaporteSinTelefonoNiCorreo() throws Exception {
+        mockMvc.perform(post("/clientes").with(requireNonNull(jwt()))
+                        .contentType(requireNonNull(APPLICATION_JSON))
+                        .content("""
+                                {
+                                  "tipo_documento": "pasaporte",
+                                  "numero_documento": "AB1234567",
+                                  "nombres": "Ana Pérez",
+                                  "direccion": "Calle Principal 123",
+                                  "rol": "remitente"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("registrado"));
+    }
+
+    @Test
     void requiereAutenticacionBearer() throws Exception {
         mockMvc.perform(get("/clientes/00000000-0000-0000-0000-000000000001"))
                 .andExpect(status().isUnauthorized());

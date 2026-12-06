@@ -6,7 +6,9 @@ import com.servicios.soa.clientes.service.ClienteDuplicadoException;
 import com.servicios.soa.clientes.service.ClienteNotFoundException;
 import com.servicios.soa.clientes.guias.service.GuiaServiceException;
 import com.servicios.soa.clientes.guias.service.GuiaNotFoundException;
+import com.servicios.soa.clientes.logistica.service.LogisticaException;
 import com.servicios.soa.clientes.envios.service.EnvioServiceException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -29,13 +31,12 @@ public class ApiExceptionHandler {
         for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
             fields.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
-        return response(HttpStatus.BAD_REQUEST, "Solicitud inválida", fields);
+        return response(HttpStatus.BAD_REQUEST, "Datos inválidos", fields);
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ApiError> handleMalformedRequest(Exception exception) {
-        return response(HttpStatus.BAD_REQUEST, "El cuerpo o los parámetros de la solicitud no son válidos",
-                Map.of());
+        return response(HttpStatus.BAD_REQUEST, "Datos inválidos", Map.of());
     }
 
     @ExceptionHandler(ClienteNotFoundException.class)
@@ -66,6 +67,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(EnvioServiceException.class)
     public ResponseEntity<ApiError> handleEnvio(EnvioServiceException exception) {
         return response(exception.getStatus(), exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(LogisticaException.class)
+    public ResponseEntity<ApiError> handleLogistica(LogisticaException exception) {
+        return response(exception.getStatus(), exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(DataAccessResourceFailureException.class)
+    public ResponseEntity<ApiError> handleServiceUnavailable(DataAccessResourceFailureException exception) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE, "Servicio no disponible", Map.of());
     }
 
     private ResponseEntity<ApiError> response(HttpStatus status, String message, Map<String, String> fields) {

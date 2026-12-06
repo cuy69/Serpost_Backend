@@ -9,3 +9,10 @@ spring:
       ddl-auto: create-drop
   flyway:
     enabled: false
+  sql:
+    init:
+      schema-locations: classpath:logistica-schema.sql
+serpost:
+  logistica:
+    worker:
+      enabled: false

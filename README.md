@@ -33,7 +33,7 @@ El perfil `local` permite algunas operaciones sin autenticación; úsalo solo en
 
 Fuera del perfil local, la API valida los JWT Bearer usando los metadatos/JWK del issuer y requiere autenticación. En producción, configura un issuer real y publica el servicio únicamente detrás de HTTPS.
 
-El backend usa PostgreSQL 18 para clientes, envíos, reglas de contenido, cobros, guías y notificaciones.
+El backend usa PostgreSQL 18 para clientes, envíos, reglas de contenido, cobros, guías, notificaciones y logística de envíos.
 
 ## PostgreSQL 18
 
@@ -49,7 +49,7 @@ Los archivos JSON heredados ya no son leídos ni escritos por el backend. Sus da
 
 URL base local: `http://localhost:8081`. Desde otra computadora, reemplaza `localhost` por la IPv4 del anfitrión, por ejemplo `http://192.168.1.50:8081`.
 
-Fuera del perfil local, envía `Authorization: Bearer <access_token>` en cada solicitud. El campo `tipo_documento` admite `DNI`, `RUC`, `CE` o `pasaporte`; `rol` admite `remitente` o `destinatario`.
+Fuera del perfil local, envía `Authorization: Bearer <access_token>` en cada solicitud. El campo `tipo_documento` admite `DNI`, `RUC`, `CE` o `pasaporte`; `rol` admite `remitente` o `destinatario`. Teléfono y correo son opcionales.
 
 ### Registrar cliente
 
@@ -103,7 +103,9 @@ Los errores de la API contienen `timestamp`, `status`, `error`, `mensaje` y `cam
 
 ## Registrar y consultar envíos
 
-`POST /envios` guarda el envío en PostgreSQL y `GET /envios/{id_envio}` lo consulta. El registro requiere peso positivo, contenido, línea de negocio, origen y destino. Las reglas iniciales de contenido prohibido se insertan con la migración Flyway y la comparación ignora mayúsculas y tildes; una coincidencia devuelve `422`. Un duplicado devuelve `409`.
+`POST /envios` guarda el envío en PostgreSQL y responde solo `id_envio` y `estado: registrado`; `GET /envios/{id_envio}` devuelve sus detalles. El registro requiere `id_remitente` e `id_destinatario` como UUID, peso positivo, contenido, una línea de negocio permitida (`Personal`, `Empresarial`, `Encomienda` o `Filatelia`), origen y destino. Las reglas iniciales de contenido prohibido se insertan con la migración Flyway y la comparación ignora mayúsculas y tildes; una coincidencia devuelve `422`. Un duplicado devuelve `409`.
+
+Fuera del perfil `local`, `POST /envios` requiere `SCOPE_personal_admision` o `ROLE_PERSONAL_ADMISION`.
 
 ## Calcular tarifa de envío
 
@@ -144,6 +146,8 @@ Para probar tarifas y notificaciones localmente sin un proveedor OAuth, inicia c
 
 El servicio Java también expone `POST /guias` y `GET /guias/{codigo_guia}`. Para emitir una guía, consulta el envío en `GET /envios/{id_envio}` y el cobro en `GET /cobros/{id_cobro}`; solo la guarda si Cobro responde `estado_pago: "aprobado"`. La guía queda asociada de forma única al envío.
 
+Fuera del perfil `local`, `POST /guias` requiere `SCOPE_personal_admision`, `ROLE_PERSONAL_ADMISION`, `SCOPE_servicio_autorizado` o `ROLE_SERVICIO_AUTORIZADO`.
+
 Envíos, cobros y guías consultan PostgreSQL dentro de la misma aplicación. Configura `GUIAS_TRACKING_BASE_URL` en `.env` para que los enlaces de seguimiento devueltos también apunten a la dirección accesible por los colaboradores, por ejemplo `http://192.168.1.50:8081/guias`.
 
 Solicitud para Postman (`POST http://localhost:8081/guias`, con `Authorization: Bearer <access_token>`):
@@ -155,9 +159,64 @@ Solicitud para Postman (`POST http://localhost:8081/guias`, con `Authorization: 
 }
 ```
 
-La respuesta `201 Created` incluye `codigo_guia`, `url_seguimiento` y `fecha_emision`. Usa el código devuelto en `GET http://localhost:8081/guias/{codigo_guia}` para consultar la guía. Si un servicio dependiente no está disponible, responde `503`; un pago no aprobado responde `422`.
+La respuesta `201 Created` y la consulta incluyen `codigo_guia`, `url_seguimiento` y `fecha_emision`. Usa el código devuelto en `GET http://localhost:8081/guias/{codigo_guia}` para consultar la guía. Los errores siguen el contrato: `400` datos inválidos, `401` no autenticado, `404` envío o cobro no encontrado, `409` ya existe una guía para ese envío, `422` pago no aprobado y `503` servicio no disponible.
 
 Las guías se guardan en la tabla `guias` de PostgreSQL.
+
+## Proceso 2: Logística de envíos
+
+La API implementa Clasificación CCPL, Ruta de reparto, Distribución de última milla y Trazabilidad. Las solicitudes asíncronas se persisten en PostgreSQL y el worker las procesa en segundo plano. Los eventos `EnvioClasificado`, `RutaAsignada` y `EnvioEntregado` se guardan en el outbox consultable; no se requiere Kafka ni RabbitMQ.
+
+### Clasificación CCPL
+
+`POST /clasificaciones` recibe `codigo_guia`, `id_ccpl`, `peso_kg`, `ubigeo_destino` (seis dígitos) y `tipo_envio`. Un ubigeo registrado determina la zona y el envío se agrega a un lote abierto compatible. Responde `202 Accepted` con `id_solicitud`; consulta `GET /solicitudes/{id_solicitud}` para conocer el resultado. El evento `EnvioClasificado` incluye `codigo_guia`, `id_lote`, `zona_destino` y `estado`.
+
+```json
+{
+  "codigo_guia": "SP1234567890123456",
+  "id_ccpl": "CCPL-LIM",
+  "peso_kg": 1.25,
+  "ubigeo_destino": "150101",
+  "tipo_envio": "Encomienda"
+}
+```
+
+### Asignar ruta
+
+`POST /rutas` recibe `id_lote`, `zona_destino` y `fecha_reparto` (fecha ISO 8601). Responde `202 Accepted` con `id_solicitud`; el worker asigna un transportista y vehículo activos con capacidad suficiente y disponibles en esa fecha. `GET /rutas/{id_ruta}` devuelve la ruta y el orden de guías. El evento `RutaAsignada` contiene `id_ruta`, `id_transportista`, `id_vehiculo` y `orden_entrega`.
+
+### Registrar entrega de última milla
+
+`POST /entregas` recibe `id_ruta`, `codigo_guia`, `resultado_intento` (`entregado`, `no entregado` o `reprogramado`), `fecha_hora`, `geolocalizacion` opcional y una referencia `evidencia` obligatoria para una entrega confirmada. La evidencia se registra como URL o ruta de archivo; el backend no almacena la imagen. Responde `202 Accepted` con `id_intento` y `estado_entrega`; consulta `GET /entregas/{id_intento}` para obtener el intento. Solo el resultado `entregado` publica `EnvioEntregado`.
+
+```json
+{
+  "id_ruta": "a1957e60-826e-4f4c-9a52-53ec0f9a8b21",
+  "codigo_guia": "SP1234567890123456",
+  "resultado_intento": "entregado",
+  "evidencia": "https://evidencias.example/entrega/123.jpg",
+  "fecha_hora": "2026-12-01T15:30:00Z",
+  "geolocalizacion": {
+    "latitud": -12.0464,
+    "longitud": -77.0428
+  }
+}
+```
+
+### Trazabilidad
+
+`POST /envios/{codigo_guia}/estados` recibe `nuevo_estado` (`registrado`, `clasificado`, `en ruta`, `entregado` o `no entregado`), `fecha_hora`, `id_responsable` y `ubicacion` opcional. Cada transición válida queda auditada. `GET /envios/{codigo_guia}/estados` devuelve el historial. No se permiten transiciones inválidas, como marcar como entregado un envío que aún no está en ruta.
+
+### Eventos, errores y permisos
+
+- `GET /eventos` devuelve hasta 100 eventos outbox pendientes; después de que el consumidor procese uno, `POST /eventos/{id_evento}/publicar` lo marca como publicado.
+- Clasificación: `400` datos inválidos, `404` guía o CCPL no encontrados, `409` envío ya clasificado, `422` destino no reconocido y `503` servicio no disponible.
+- Ruta: `400` datos inválidos, `404` lote o ruta no encontrados, `409` lote ya asignado, `422` sin transporte disponible para la zona y fecha y `503` servicio no disponible.
+- Distribución: `400` datos inválidos, `404` ruta o guía no encontradas, `409` intento duplicado, `422` falta evidencia para una entrega confirmada y `503` servicio no disponible.
+- Trazabilidad: `400` datos inválidos, `401` no autenticado, `403` sin permiso, `404` guía no encontrada, `409` transición inválida y `503` servicio no disponible.
+- Fuera del perfil `local`, se requieren `SCOPE_ccpl`/`ROLE_CCPL`, `SCOPE_operaciones`/`ROLE_OPERACIONES`, `SCOPE_mensajero`/`ROLE_MENSAJERO` y `SCOPE_logistica`/`ROLE_LOGISTICA` para las operaciones correspondientes. El perfil `local` mantiene el acceso sin token para desarrollo.
+
+Solo se implementan los procesos 1 (Procesamiento de envíos) y 2 (Logística de envíos). Reclamos y Filatelia quedan fuera de alcance.
 
 ### Prueba local sin OAuth
 
@@ -167,6 +226,6 @@ Para pruebas locales de Postman puedes iniciar Spring Boot con el perfil `local`
 
 El servicio Java expone `POST /cobros` para registrar pagos y `GET /cobros/{id_cobro}` para consultarlos. Los registros se guardan en la tabla `cobros` de PostgreSQL junto con monto, moneda, medio, referencia, estado y fecha.
 
-En modo local, usa **No Auth** en Postman. Para registrar un pago, envía `id_envio`, `monto` positivo, moneda de tres letras, `medio_pago` (`efectivo`, `tarjeta` o `transferencia`) y `referencia_operacion` para pagos digitales. El servicio devuelve `id_cobro`, `estado_pago` y `fecha_hora`. Una referencia igual a `RECHAZADO` simula un rechazo para probar el `422`; el proyecto no está conectado a una pasarela bancaria real.
+En modo local, usa **No Auth** en Postman. Para registrar un pago, envía `id_envio`, `monto` positivo, moneda de tres letras, `medio_pago` (`efectivo`, `tarjeta` o `transferencia`) y `referencia_operacion` para pagos digitales. El servicio devuelve `id_cobro`, `estado_pago` y `fecha_hora`. Una referencia igual a `RECHAZADO` simula un rechazo para probar el `422`; el proyecto no está conectado a una pasarela bancaria real. Los errores documentados son `400` datos inválidos, `401` no autenticado, `404` cobro no encontrado en consultas, `409` cobro duplicado por envío y referencia, `422` pago rechazado y `503` servicio no disponible.
 
 Guías consulta Cobros desde la misma base de datos. En producción, `POST /cobros` requiere un JWT con `SCOPE_cajero`, `ROLE_CAJERO`, `SCOPE_servicio_autorizado` o `ROLE_SERVICIO_AUTORIZADO`.

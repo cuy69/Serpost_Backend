@@ -25,7 +25,7 @@ public class CobroService {
         if (repository.existsByIdEnvioAndReferenciaOperacion(
                 request.id_envio(), request.referencia_operacion())) {
             throw new CobroException(HttpStatus.CONFLICT,
-                    "Ya existe un cobro con el mismo envío y referencia de operación.");
+                    "Cobro duplicado (mismo envío y misma referencia de operación).");
         }
 
         String estadoPago = REFERENCIA_RECHAZADA_PARA_PRUEBAS.equalsIgnoreCase(request.referencia_operacion())
@@ -38,24 +38,23 @@ public class CobroService {
             Cobro guardado = repository.saveAndFlush(cobro);
             if ("rechazado".equals(guardado.getEstadoPago())) {
                 throw new CobroException(HttpStatus.UNPROCESSABLE_CONTENT,
-                        "El pago fue rechazado por la pasarela o el banco.");
+                        "Pago rechazado por la pasarela o el banco.");
             }
             return response(guardado);
         } catch (DataIntegrityViolationException exception) {
             throw new CobroException(HttpStatus.CONFLICT,
-                    "Ya existe un cobro con el mismo envío y referencia de operación.");
+                    "Cobro duplicado (mismo envío y misma referencia de operación).");
         }
     }
 
     public CobroResponse consultar(UUID idCobro) {
         Cobro cobro = repository.findById(idCobro)
                 .orElseThrow(() -> new CobroException(HttpStatus.NOT_FOUND,
-                        "No se encontró el cobro solicitado."));
+                        "Cobro no encontrado (en consultas)."));
         return response(cobro);
     }
 
     private CobroResponse response(Cobro cobro) {
-        return new CobroResponse(cobro.getIdCobro(), cobro.getIdEnvio(), cobro.getEstadoPago(),
-                cobro.getFechaHora());
+        return new CobroResponse(cobro.getIdCobro(), cobro.getEstadoPago(), cobro.getFechaHora());
     }
 }
