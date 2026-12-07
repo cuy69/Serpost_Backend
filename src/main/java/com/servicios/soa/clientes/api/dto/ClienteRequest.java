@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public record ClienteRequest(
@@ -21,6 +23,11 @@ public record ClienteRequest(
         @Pattern(regexp = "^(?=.*\\p{L})(?=.*(?:\\p{N}|(?iu:(?:^|\\s)(?:s/n|mz|lt)(?:\\s|$))))(?!.*(?iu:(\\p{L})\\1{6,}))(?!.*(?iu:(?<!\\p{L})(?:asdf|test|ninguna|no\\s+tiene)(?!\\p{L})))[\\p{L}\\p{M}\\p{N} #.,/°-]+$",
                 message = "debe incluir letras y números o referencias como S/N, Mz o Lt, usar signos permitidos y no contener texto de prueba")
         String direccion,
+        List<
+                @NotBlank @Size(min = 8, max = 200)
+                @Pattern(regexp = "^(?=.*\\p{L})(?=.*(?:\\p{N}|(?iu:(?:^|\\s)(?:s/n|mz|lt)(?:\\s|$))))(?!.*(?iu:(\\p{L})\\1{6,}))(?!.*(?iu:(?<!\\p{L})(?:asdf|test|ninguna|no\\s+tiene)(?!\\p{L})))[\\p{L}\\p{M}\\p{N} #.,/°-]+$",
+                        message = "debe incluir letras y números o referencias como S/N, Mz o Lt, usar signos permitidos y no contener texto de prueba")
+                String> direcciones,
         @Size(max = 30) String telefono,
         @Email
         @Pattern(regexp = "^(?!.*\\.\\.)(?!.*,)[^\\s@]{1,64}@[\\w-]+(?:\\.[\\w-]+)*\\.[A-Za-z]{2,}$",
@@ -55,6 +62,29 @@ public record ClienteRequest(
         if (direccion != null) {
             direccion = direccion.trim();
         }
+        if (direcciones != null) {
+            direcciones = normalizeAddresses(direccion, direcciones);
+        }
+    }
+
+    private static List<String> normalizeAddresses(String primary, List<String> addresses) {
+        List<String> normalized = new ArrayList<>();
+        addAddress(normalized, primary);
+        if (addresses != null) {
+            addresses.forEach(address -> addAddress(normalized, address));
+        }
+        return normalized;
+    }
+
+    private static void addAddress(List<String> addresses, String address) {
+        if (address == null || address.isBlank()) {
+            addresses.add(address);
+            return;
+        }
+        String normalized = Normalizer.normalize(address.strip().replaceAll("(?U)\\s+", " "), Normalizer.Form.NFC);
+        boolean duplicate = addresses.stream().filter(existing -> existing != null)
+                .anyMatch(existing -> existing.equalsIgnoreCase(normalized));
+        if (!duplicate) addresses.add(normalized);
     }
 
     @AssertTrue(message = "numero_documento no cumple las reglas del tipo_documento seleccionado")

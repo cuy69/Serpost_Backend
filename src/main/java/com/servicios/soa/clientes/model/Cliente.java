@@ -1,13 +1,20 @@
 package com.servicios.soa.clientes.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -33,6 +40,12 @@ public class Cliente {
     @Column(nullable = false, length = 250)
     private String direccion;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "cliente_direcciones", joinColumns = @JoinColumn(name = "id_cliente"))
+    @OrderColumn(name = "orden")
+    @Column(name = "direccion", nullable = false, length = 250)
+    private List<String> direcciones = new ArrayList<>();
+
     @Column(length = 30)
     private String telefono;
 
@@ -51,6 +64,9 @@ public class Cliente {
         this.numeroDocumento = numeroDocumento;
         this.nombres = nombres;
         this.direccion = direccion;
+        if (direccion != null && !direccion.isBlank()) {
+            this.direcciones.add(direccion);
+        }
         this.telefono = telefono;
         this.correo = correo;
         this.rol = rol;
@@ -90,6 +106,14 @@ public class Cliente {
 
     public void setDireccion(String direccion) {
         this.direccion = direccion;
+    }
+
+    public List<String> getDirecciones() {
+        return direcciones;
+    }
+
+    public void setDirecciones(List<String> direcciones) {
+        this.direcciones = new ArrayList<>(direcciones);
     }
 
     public String getTelefono() {

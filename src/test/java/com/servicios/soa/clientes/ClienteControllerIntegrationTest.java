@@ -87,6 +87,75 @@ class ClienteControllerIntegrationTest {
     }
 
     @Test
+    void persisteVariasDireccionesDelCliente() throws Exception {
+        String cliente = """
+                {
+                  "tipo_documento": "DNI",
+                  "numero_documento": "46821357",
+                  "nombres": "Ana Pérez",
+                  "direccion": "Calle Principal 123",
+                  "direcciones": ["Calle Principal 123", "Avenida Central 10"],
+                  "rol": "remitente"
+                }
+                """;
+        String response = mockMvc.perform(post("/clientes")
+                        .with(requireNonNull(jwt()))
+                        .contentType(requireNonNull(APPLICATION_JSON))
+                        .content(cliente))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String id = com.jayway.jsonpath.JsonPath.read(response, "$.id_cliente");
+
+        mockMvc.perform(get("/clientes/{id_cliente}", id).with(requireNonNull(jwt())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.direcciones.length()").value(2))
+                .andExpect(jsonPath("$.direcciones[0]").value("Calle Principal 123"))
+                .andExpect(jsonPath("$.direcciones[1]").value("Avenida Central 10"));
+
+        mockMvc.perform(get("/clientes").with(requireNonNull(jwt())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].direcciones.length()").value(2));
+
+        mockMvc.perform(put("/clientes/{id_cliente}", id)
+                        .with(requireNonNull(jwt()))
+                        .contentType(requireNonNull(APPLICATION_JSON))
+                        .content("""
+                                {
+                                  "tipo_documento": "DNI",
+                                  "numero_documento": "46821357",
+                                  "nombres": "Ana Pérez Actualizada",
+                                  "direccion": "Calle Principal 123",
+                                  "rol": "remitente"
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/clientes/{id_cliente}", id).with(requireNonNull(jwt())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.direcciones.length()").value(2));
+
+        mockMvc.perform(put("/clientes/{id_cliente}", id)
+                        .with(requireNonNull(jwt()))
+                        .contentType(requireNonNull(APPLICATION_JSON))
+                        .content("""
+                                {
+                                  "tipo_documento": "DNI",
+                                  "numero_documento": "46821357",
+                                  "nombres": "Ana Pérez Actualizada",
+                                  "direccion": "Calle Principal 123",
+                                  "direcciones": ["Calle Principal 123", "Jr. Central 45"],
+                                  "rol": "remitente"
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/clientes/{id_cliente}", id).with(requireNonNull(jwt())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.direcciones.length()").value(2))
+                .andExpect(jsonPath("$.direcciones[1]").value("Jr. Central 45"));
+    }
+
+    @Test
     void rechazaDocumentoDuplicado() throws Exception {
         String cliente = """
                 {

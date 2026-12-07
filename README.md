@@ -51,6 +51,8 @@ URL base local: `http://localhost:8081`. Desde otra computadora, reemplaza `loca
 
 Fuera del perfil local, envía `Authorization: Bearer <access_token>` en cada solicitud. El campo `tipo_documento` admite `DNI`, `RUC`, `CE` o `pasaporte`; `rol` admite `remitente` o `destinatario`. Teléfono y correo son opcionales.
 
+Los clientes guardan `direccion` como dirección principal y pueden incluir `direcciones` como lista al crear o actualizar. Las respuestas de consulta incluyen el arreglo `direcciones` con la dirección principal y las adicionales. En un registro nuevo, si se omite la lista, se guarda solo la dirección principal; en una actualización que la omita, se conservan las direcciones existentes. Enviar la lista permite reemplazarlas.
+
 ### Registrar cliente
 
 `POST /clientes` — responde `201 Created`.
